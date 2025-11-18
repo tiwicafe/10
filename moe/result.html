@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>النتيجة</title>
+
+<style>
+body {
+    font-family: "Tajawal", sans-serif;
+    direction: rtl;
+    background: #f4f4f4;
+    padding: 30px;
+    text-align: center;
+}
+
+.result-box {
+    background: #fff;
+    padding: 25px;
+    margin: auto;
+    width: 90%;
+    max-width: 650px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px #ddd;
+}
+
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+    text-align:center;
+}
+table td, table th {
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="result-box">
+
+    <h2 id="title"></h2>
+    <h3 id="score"></h3>
+    <h3 id="timeTaken"></h3>
+
+    <h3>تفاصيل الإجابات</h3>
+
+    <table>
+        <tr>
+            <th>السؤال</th>
+            <th>إجابتك</th>
+            <th>الصحيح</th>
+            <th>الحالة</th>
+        </tr>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <h3>إجابتك التعبيرية</h3>
+    <p id="essayText" style="white-space: pre-wrap;font-size:18px;"></p>
+</div>
+
+<script>
+
+const urlParams = new URLSearchParams(window.location.search);
+const data = JSON.parse(urlParams.get("data"));
+
+// الإجابات الصحيحة
+let correctAnswers = {
+    q1: "نزوى",
+    m1: "الداخلية",
+    m2: "جنوب الشرقية"
+};
+
+// حساب النتيجة
+let score = 0;
+if (data.q1 === correctAnswers.q1) score++;
+if (data.m1 === correctAnswers.m1) score++;
+if (data.m2 === correctAnswers.m2) score++;
+
+// عرض الاسم والدرجة
+document.getElementById("title").innerHTML = "أحسنت يا " + data.name + " 🌟";
+document.getElementById("score").innerHTML = "نتيجتك: " + score + " / 3";
+
+// 🔥 الوقت الصحيح
+let seconds = data.time;
+let minutes = Math.floor(seconds / 60);
+let sec = seconds % 60;
+if(sec < 10) sec = "0" + sec;
+
+document.getElementById("timeTaken").innerHTML =
+    "⏱ لقد استغرقت: " + minutes + " دقيقة و " + sec + " ثانية";
+
+// بناء الجدول
+function row(q, yourAns, correctAns){
+    let status = (yourAns === correctAns)
+        ? "<span class='correct'>✔</span>"
+        : "<span class='wrong'>✘</span>";
+
+    if (yourAns === "") yourAns = "—";
+
+    return `
+        <tr>
+            <td>${q}</td>
+            <td>${yourAns}</td>
+            <td>${correctAns}</td>
+            <td>${status}</td>
+        </tr>
+    `;
+}
+
+let tableHTML = "";
+tableHTML += row("عاصمة الولاية", data.q1, correctAnswers.q1);
+tableHTML += row("نزوى تتبع", data.m1, correctAnswers.m1);
+tableHTML += row("صور تتبع", data.m2, correctAnswers.m2);
+
+document.getElementById("tableBody").innerHTML = tableHTML;
+
+// نص التعبير
+document.getElementById("essayText").innerHTML = data.essay || "—";
+
+</script>
+
+</body>
+</html>

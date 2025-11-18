@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مسابقة عمان الوطنية</title>
+
+<style>
+    body {
+        font-family: "Tajawal", sans-serif;
+        direction: rtl;
+        margin: 0;
+        padding: 20px;
+        background: #eef1f5;
+        text-align: center;
+    }
+
+    #welcome {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    #timer {
+        font-size: 20px;
+        color: #d10000;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    /* شريط التقدم */
+    #progressBar {
+        width: 80%;
+        height: 12px;
+        background: #d0d0d0;
+        border-radius: 12px;
+        margin: 20px auto;
+        overflow: hidden;
+    }
+    #progress {
+        height: 100%;
+        width: 0%;
+        background: #0077ff;
+        transition: width 0.5s;
+    }
+
+    /* السؤال كصفحة مستقلة */
+    .slide {
+        display: none;
+        width: 100%;
+        max-width: 600px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        min-height: 350px;
+        animation: fadeIn 0.7s ease;
+    }
+
+    .active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateX(40px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .question-title {
+        font-size: 22px;
+        margin-bottom: 15px;
+        text-align: right;
+    }
+
+    .option {
+        display: block;
+        padding: 12px;
+        margin: 10px 0;
+        background: #f7f9fc;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+        text-align: right;
+    }
+
+    .option:hover {
+        background: #eaf2ff;
+    }
+
+    textarea {
+        width: 100%;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 17px;
+        height: 100px;
+        resize: none;
+    }
+
+    /* أزرار التنقل */
+    #controls {
+        margin-top: 25px;
+    }
+
+    button {
+        padding: 12px 25px;
+        font-size: 17px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        margin: 0 8px;
+    }
+
+    #nextBtn { background: #0077ff; color: #fff; }
+    #prevBtn { background: #888; color: #fff; }
+    #finishBtn { background: #28a745; color: #fff; display:none; }
+
+    #nextBtn:hover { background: #005fcc; }
+    #finishBtn:hover { background: #1e7e34; }
+</style>
+</head>
+
+<body>
+
+<h2 id="welcome"></h2>
+<h3>🌟 مسابقة عمان الوطنية 🇴🇲</h3>
+
+<div id="timer">الوقت المتبقي: 05:00</div>
+
+<!-- شريط التقدم -->
+<div id="progressBar"><div id="progress"></div></div>
+
+<!-- الصوت -->
+<audio id="clickSound" src="sounds/click.mp3"></audio>
+<script> function playClick(){ document.getElementById("clickSound").play(); } </script>
+
+<!-- ============================
+      الاسئلة (سلايد)
+=============================== -->
+
+<!-- سؤال 1 -->
+<div class="slide active" id="q1_slide">
+    <img src="images/q1.jpg" style="width:100%; border-radius:10px; margin-bottom:15px;">
+    <p class="question-title">السؤال 1: ما اسم الولاية الظاهرة في الصورة؟</p>
+
+    <label class="option">
+        <input onclick="playClick()" type="radio" name="q1" value="نزوى"> نزوى
+    </label>
+    <label class="option">
+        <input onclick="playClick()" type="radio" name="q1" value="صور"> صور
+    </label>
+    <label class="option">
+        <input onclick="playClick()" type="radio" name="q1" value="صلالة"> صلالة
+    </label>
+</div>
+
+<!-- سؤال 2 -->
+<div class="slide" id="q2_slide">
+    <p class="question-title">السؤال 2: اختر المحافظة المناسبة لكل ولاية:</p>
+
+    نزوى:
+    <select id="m1" style="padding:8px; width:200px;">
+        <option value="">اختر</option>
+        <option>الداخلية</option>
+        <option>الظاهرة</option>
+        <option>مسقط</option>
+    </select>
+
+    <br><br>
+
+    صور:
+    <select id="m2" style="padding:8px; width:200px;">
+        <option value="">اختر</option>
+        <option>جنوب الشرقية</option>
+        <option>الداخلية</option>
+        <option>مسقط</option>
+    </select>
+</div>
+
+<!-- سؤال 3 -->
+<div class="slide" id="q3_slide">
+    <p class="question-title">السؤال 3: اكتب فقرة قصيرة عن حب الوطن:</p>
+    <textarea id="essay"></textarea>
+</div>
+
+<!-- أزرار التحكم -->
+<div id="controls">
+    <button id="prevBtn" onclick="prevSlide()">السابق</button>
+    <button id="nextBtn" onclick="nextSlide()">التالي</button>
+    <button id="finishBtn" onclick="finishQuiz()">إنهاء الاختبار</button>
+</div>
+
+<script>
+// ================================
+//        المتغيرات العامة
+// ================================
+let currentSlide = 1;
+let totalSlides = 3;
+
+// اسم الطالب
+const urlParams = new URLSearchParams(window.location.search);
+const name = urlParams.get("name");
+document.getElementById("welcome").innerHTML = "مرحباً يا " + name + " 🌟";
+
+// ================================
+//            شريحة جديدة
+// ================================
+function showSlide(n){
+    document.querySelectorAll(".slide").forEach(s => s.classList.remove("active"));
+    document.getElementById("q"+n+"_slide").classList.add("active");
+
+    // إظهار وإخفاء الأزرار
+    document.getElementById("prevBtn").style.display = (n === 1) ? "none" : "inline-block";
+
+    if(n === totalSlides){
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("finishBtn").style.display = "inline-block";
+    } else {
+        document.getElementById("nextBtn").style.display = "inline-block";
+        document.getElementById("finishBtn").style.display = "none";
+    }
+
+    // تحديث شريط التقدم
+    let percent = (n - 1) / (totalSlides - 1) * 100;
+    document.getElementById("progress").style.width = percent + "%";
+}
+
+// التالي
+function nextSlide(){
+    currentSlide++;
+    showSlide(currentSlide);
+}
+
+// السابق
+function prevSlide(){
+    currentSlide--;
+    showSlide(currentSlide);
+}
+
+// ================================
+//            العداد
+// ================================
+let totalTime = 300;
+let usedTime = 0;
+
+let timer = setInterval(() => {
+    totalTime--;
+    usedTime++;
+
+    let m = Math.floor(totalTime / 60);
+    let s = totalTime % 60;
+    if(s < 10) s = "0"+s;
+    if(m < 10) m = "0"+m;
+
+    document.getElementById("timer").innerHTML = "الوقت: " + m + ":" + s;
+
+    if(totalTime <= 0){
+        clearInterval(timer);
+        autoFinish();
+    }
+}, 1000);
+
+// إرسال البيانات
+function finishQuiz(){
+    sendData();
+}
+
+function autoFinish(){
+    document.body.innerHTML = "<h1 style='margin-top:120px;'>⏳ انتهى الوقت!</h1>";
+    setTimeout(sendData, 1500);
+}
+
+function sendData(){
+    let answers = {
+        name,
+        time: usedTime,
+        q1: document.querySelector('input[name="q1"]:checked')?.value || "",
+        m1: document.getElementById("m1").value,
+        m2: document.getElementById("m2").value,
+        essay: document.getElementById("essay").value
+    };
+
+    window.location.href = "result.html?data=" + encodeURIComponent(JSON.stringify(answers));
+}
+</script>
+
+</body>
+</html>

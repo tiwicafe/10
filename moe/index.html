@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مرحباً بك</title>
+<style>
+body {
+    font-family: sans-serif;
+    direction: rtl;
+    text-align: center;
+    background: #f2f2f2;
+    padding-top: 80px;
+}
+input {
+    padding: 12px;
+    width: 250px;
+    font-size: 18px;
+}
+button {
+    padding: 12px 25px;
+    font-size: 18px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h2>مرحباً بك في المسابقة الوطنية 🇴🇲</h2>
+<p>ادخل اسمك للبدء:</p>
+
+<input id="username" placeholder="اكتب اسمك هنا">
+<br><br>
+
+<button onclick="start()">ابدأ</button>
+
+<script>
+function start(){
+    let name = document.getElementById("username").value;
+    if(name.trim() === "") { alert("اكتب اسمك"); return; }
+    window.location.href = "quiz.html?name=" + encodeURIComponent(name);
+}
+</script>
+
+</body>
+</html>
